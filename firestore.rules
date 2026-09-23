@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Session metadata docs written by uploadManager once a recording's files land in Storage.
+    // Doc id is the xdf fileName (without extension) — see firestore.ts.
+    match /sessions/{sessionDocId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == resource.data.ownerUid;
+      }
+      function isAdmin() {
+        return request.auth != null && request.auth.token.admin == true;
+      }
+
+      allow read: if isOwner() || isAdmin();
+      // Anonymous clients may only ever create a doc that names themselves as owner, and may
+      // not reassign ownership afterwards.
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerUid;
+      allow update: if isOwner() && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if isAdmin();
+    }
+  }
+}

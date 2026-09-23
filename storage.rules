@@ -1,0 +1,23 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Paths are flat (recordings/<fileName>, see storage.ts) — no ownerUid segment by design,
+    // so ownership for read/write purposes is carried in the object's own customMetadata
+    // instead, set at upload time.
+    match /recordings/{fileName} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == resource.metadata.ownerUid;
+      }
+      function isAdmin() {
+        return request.auth != null && request.auth.token.admin == true;
+      }
+
+      allow read: if isOwner() || isAdmin();
+      // Uploads must be anonymous-or-better auth and must self-tag with the uploader's own uid.
+      allow create: if request.auth != null && request.auth.uid == request.resource.metadata.ownerUid;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+  }
+}

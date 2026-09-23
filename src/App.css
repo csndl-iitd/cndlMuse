@@ -1,0 +1,509 @@
+:root {
+  color-scheme: light dark;
+
+  --font-sans: -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+
+  --bg: #f5f6f8;
+  --bg-elevated: #ffffff;
+  --bg-inset: #f0f1f4;
+  --border: #dfe2e8;
+  --border-strong: #c7cbd4;
+  --text: #1a1d24;
+  --text-muted: #62697a;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-soft: #e8effe;
+  --warning: #b45309;
+  --warning-bg: #fef3e2;
+  --error: #dc2626;
+  --error-bg: #fdeaea;
+  --focus-ring: #2563eb66;
+  --shadow-sm: 0 1px 2px rgba(16, 20, 30, 0.06);
+  --shadow-md: 0 4px 16px rgba(16, 20, 30, 0.08);
+  --scrollbar-thumb: #c7cbd4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161b;
+    --bg-elevated: #1c1f26;
+    --bg-inset: #22252d;
+    --border: #2c3038;
+    --border-strong: #3a3f4a;
+    --text: #e7e9ee;
+    --text-muted: #9096a5;
+    --accent: #5b8def;
+    --accent-contrast: #0b1220;
+    --accent-soft: #1c2a44;
+    --warning: #f0b34e;
+    --warning-bg: #3a2c14;
+    --error: #f27171;
+    --error-bg: #3a1d1d;
+    --focus-ring: #5b8def66;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --scrollbar-thumb: #3a3f4a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#root {
+  height: 100%;
+}
+
+/* Thin, subtle scrollbars (Chromium/Edge — the only browsers this app targets anyway) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  /* Must outrank the drawer (70) and its backdrop (65) below, or the hamburger button becomes
+   * unclickable — a full-viewport backdrop covers it — the moment the drawer opens. */
+  z-index: 80;
+}
+
+header h1 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+/* Only ever shown below the mobile breakpoint (see the media query further down) — on desktop
+ * the sidebar is always visible so there's nothing to toggle. */
+.sidebar-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: var(--space-3);
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  background: transparent;
+  border: none;
+}
+
+.layout {
+  display: flex;
+  flex: 1;
+  min-height: 0; /* required so children can be independently scrollable within a flex row */
+}
+
+.sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+main {
+  flex: 1;
+  min-height: 0; /* the actual fix: without this a flex item grows to fit content instead of scrolling */
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg);
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/* Below this width the sidebar becomes a pull-out drawer (closed by default) instead of a
+ * permanent column, so charts get the full screen on phones once a session is set up. */
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 70;
+    width: 85vw;
+    max-width: 340px;
+    background: var(--bg-elevated);
+    box-shadow: var(--shadow-md);
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(0, 0, 0, 0.45);
+  }
+}
+
+.chart-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.chart-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  overflow: hidden;
+}
+
+/* Fixed-width, monospaced legend values — otherwise the value column's width changes with
+ * every update as digit counts/signs change, and the whole row visibly jitters side to side. */
+.chart-card .u-legend {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+.chart-card .u-legend .u-value {
+  display: inline-block;
+  min-width: 5ch;
+  text-align: right;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel h2 {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 0 0 var(--space-3);
+}
+
+.panel p {
+  margin: var(--space-2) 0;
+}
+
+.field-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.field-grid label,
+.panel label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  gap: 0.3rem;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.55rem;
+}
+
+input[type="text"]:focus-visible,
+input[type="number"]:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.05s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--bg-inset);
+  border-color: var(--text-muted);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.toggle {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.3rem !important;
+  font-size: 0.82rem;
+  font-weight: 500 !important;
+  color: var(--text) !important;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem 0.25rem 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle input {
+  accent-color: var(--accent);
+}
+
+fieldset {
+  border: none;
+  padding: 0;
+  margin: var(--space-4) 0 0;
+}
+
+fieldset:first-of-type {
+  margin-top: var(--space-2);
+}
+
+fieldset legend {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 0 0 var(--space-2);
+}
+
+.warning {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.error {
+  color: var(--error);
+  background: var(--error-bg);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+.hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--bg-inset);
+  border-radius: 4px;
+  padding: 0.1em 0.4em;
+}
+
+.floating-trigger {
+  position: fixed;
+  bottom: var(--space-5);
+  right: var(--space-5);
+  z-index: 50;
+  display: flex;
+  gap: var(--space-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-2);
+}
+
+.floating-trigger input {
+  width: 14rem;
+}
+
+.webcam-preview {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: #000;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  /* Mirrors the on-screen preview only (a CSS transform on the <video> element) — the
+   * captured/recorded MediaStream data is untouched, so the saved webm stays true-to-life. */
+  transform: scaleX(-1);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  padding: var(--space-4);
+}
+
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+  max-width: 560px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.modal pre {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.trigger-log {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+
+.trigger-log-row {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0.3rem var(--space-2);
+  font-size: 0.78rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.trigger-log-row:last-child {
+  border-bottom: none;
+}
+
+.trigger-log-time {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  min-width: 3.5rem;
+}
+
+.trigger-log-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger-log-source {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  align-self: center;
+}
