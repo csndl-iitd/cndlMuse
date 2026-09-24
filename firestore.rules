@@ -8,15 +8,19 @@ service cloud.firestore {
       function isOwner() {
         return request.auth != null && request.auth.uid == resource.data.ownerUid;
       }
+      // Admin is a fixed account, not a custom claim — Firebase Auth ID tokens carry `email`
+      // for every email/password-authenticated user with no server-side claim-setting needed.
       function isAdmin() {
-        return request.auth != null && request.auth.token.admin == true;
+        return request.auth != null && request.auth.token.email == "admin@cndl.org";
       }
 
       allow read: if isOwner() || isAdmin();
       // Anonymous clients may only ever create a doc that names themselves as owner, and may
       // not reassign ownership afterwards.
       allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerUid;
-      allow update: if isOwner() && request.resource.data.ownerUid == resource.data.ownerUid;
+      // Admin can also update (e.g. to flag filesDeletedAt after purging Storage objects) but
+      // still can't reassign ownership.
+      allow update: if (isOwner() || isAdmin()) && request.resource.data.ownerUid == resource.data.ownerUid;
       allow delete: if isAdmin();
     }
   }

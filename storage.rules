@@ -9,8 +9,10 @@ service firebase.storage {
       function isOwner() {
         return request.auth != null && request.auth.uid == resource.metadata.ownerUid;
       }
+      // Admin is a fixed account, not a custom claim — Firebase Auth ID tokens carry `email`
+      // for every email/password-authenticated user with no server-side claim-setting needed.
       function isAdmin() {
-        return request.auth != null && request.auth.token.admin == true;
+        return request.auth != null && request.auth.token.email == "admin@cndl.org";
       }
 
       allow read: if isOwner() || isAdmin();

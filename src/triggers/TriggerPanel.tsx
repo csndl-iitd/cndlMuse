@@ -76,17 +76,33 @@ export function TriggerPanel({ device, bus }: TriggerPanelProps) {
 
   const connectWebsocket = () => {
     setWebsocketError(null);
-    if (!websocketUrl.trim()) {
+    const url = websocketUrl.trim();
+    if (!url) {
       setWebsocketError("Enter a websocket URL.");
       return;
     }
-    socket.connect(
-      websocketUrl.trim(),
-      (data) => bus.emit(data, "websocket", relTimeNow(device)),
-      () => setWebsocketConnected(true),
-      () => setWebsocketConnected(false),
-      () => setWebsocketError("Websocket connection error."),
-    );
+    // A URL with no ws://wss:// scheme (e.g. a literal "undefined?room=..." left over from an
+    // unset config value upstream, pasted as-is) doesn't throw — WebSocket silently resolves it
+    // against this page's own origin and just hangs in "connecting", indistinguishable from
+    // being slow. Catching it here up front turns that into an immediate, clear error instead.
+    if (!/^wss?:\/\//i.test(url)) {
+      setWebsocketError('URL must start with "ws://" or "wss://".');
+      return;
+    }
+    try {
+      socket.connect(
+        url,
+        (data) => bus.emit(data, "websocket", relTimeNow(device)),
+        () => setWebsocketConnected(true),
+        () => setWebsocketConnected(false),
+        () => setWebsocketError("Websocket connection error."),
+      );
+    } catch (err) {
+      // The WebSocket constructor can still throw synchronously on other malformed URLs (bad
+      // characters, etc.) — without this, that exception was uncaught and the UI silently
+      // showed nothing at all instead of a usable error.
+      setWebsocketError(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const disconnectWebsocket = () => {

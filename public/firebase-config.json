@@ -1,6 +1,7 @@
 {
   "projectId": "cndlmuse",
   "appId": "1:772913106:web:5dfd7b87d866f641e3ba0b",
+  "databaseURL": "https://cndlmuse-default-rtdb.asia-southeast1.firebasedatabase.app",
   "storageBucket": "cndlmuse.firebasestorage.app",
   "apiKey": "AIzaSyCwgt6gV-GLyeUCwIi1lrKAAkGSo2layFM",
   "authDomain": "cndlmuse.firebaseapp.com",

@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "devices": {
+      // Keyed by (sanitized) Muse device name, not by the participant tab's anonymous auth uid
+      // — a device's roster entry needs to be stable across reconnects/reloads, which an
+      // anon uid never is. None of this is privacy-sensitive (device name, battery, current
+      // session labels) so any signed-in user (participant or admin) may read/write any
+      // device's entry; the actual recorded data stays uid-gated via storage.rules/firestore.rules.
+      ".read": "auth != null",
+      "$deviceKey": {
+        ".write": "auth != null"
+      }
+    },
+    "liveSessions": {
+      // Same device-keyed rationale as above — EEG preview + recording commands for a device.
+      ".read": "auth != null",
+      "$deviceKey": {
+        ".write": "auth != null"
+      }
+    },
+    "broadcast": {
+      "trigger": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.token.email === 'admin@cndl.org'"
+      }
+    }
+  }
+}

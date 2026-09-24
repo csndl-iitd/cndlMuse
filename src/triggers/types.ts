@@ -1,4 +1,4 @@
-export type TriggerSource = "manual" | "serial" | "websocket" | "system";
+export type TriggerSource = "manual" | "serial" | "websocket" | "system" | "admin";
 
 export interface TriggerEvent {
   id: string;

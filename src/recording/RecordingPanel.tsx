@@ -1,31 +1,13 @@
 import { useEffect, useState } from "react";
 import { uploadManager } from "../firebase/uploadManager";
 import { useSessionStore } from "../state/sessionStore";
-import { readOpfsRecording } from "./opfsFiles";
+import { buildFileName } from "./fileName";
+import { downloadBlob, handleStoppedRecording } from "./postStopActions";
 import type { RecordingController, RecordingStatus, StoppedRecording } from "./RecordingController";
 import type { RecoveryPointer } from "./recoveryStore";
 
 interface RecordingPanelProps {
   controller: RecordingController;
-}
-
-function buildFileName(subjectId: string, sessionId: string): string {
-  const now = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-  const safe = (s: string) => s.trim().replace(/[^a-zA-Z0-9_-]+/g, "_") || "unknown";
-  return `${safe(subjectId)}_${safe(sessionId)}_${stamp}.xdf`;
-}
-
-function downloadBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 function formatDuration(sec: number): string {
@@ -71,17 +53,7 @@ export function RecordingPanel({ controller }: RecordingPanelProps) {
     const result = await controller.stop();
     if (!result) return;
     setLastSaved(result);
-    const file = await readOpfsRecording(result.fileName);
-    downloadBlob(file, result.fileName);
-    if (result.webcamFileName) {
-      const webcamFile = await readOpfsRecording(result.webcamFileName);
-      downloadBlob(webcamFile, result.webcamFileName);
-    }
-
-    // Local download above is the belt; this queues the same two files for Firebase Storage
-    // upload (with Firestore metadata written once it lands) as the suspenders — retried in
-    // the background, independent of whether the browser tab stays open.
-    void uploadManager.enqueue(result.fileName, result.webcamFileName, {
+    await handleStoppedRecording(result, {
       experimentName,
       subjectName,
       subjectId,
@@ -90,8 +62,6 @@ export function RecordingPanel({ controller }: RecordingPanelProps) {
       protocol,
       presetCode,
       createdAtIso: new Date((startedAtSec ?? Date.now() / 1000) * 1000).toISOString(),
-      xdfSizeBytes: result.sizeBytes,
-      webcamSizeBytes: result.webcamSizeBytes,
     });
   };
 

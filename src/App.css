@@ -507,3 +507,113 @@ code {
   letter-spacing: 0.03em;
   align-self: center;
 }
+
+.admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-header h1 {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+.admin-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg);
+}
+
+.roster-layout {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  height: 100%;
+}
+
+.roster-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 220px;
+  flex-shrink: 0;
+}
+
+.roster-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+}
+
+.roster-tab-active {
+  border-color: var(--accent);
+}
+
+.roster-tab-title {
+  font-weight: 600;
+}
+
+.roster-tab-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+@keyframes roster-tab-flash {
+  0%,
+  100% {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+  50% {
+    background: var(--error-bg);
+    border-color: var(--error);
+  }
+}
+
+.roster-tab-flash {
+  animation: roster-tab-flash 1.2s ease-in-out infinite;
+}
+
+/* Low battery is a steady warning, not an animated one — flashing is reserved for "needs
+ * attention right now" (offline); a static red is enough for "keep an eye on this". */
+.roster-tab-low-battery {
+  background: var(--error-bg);
+  border-color: var(--error);
+}
+
+.roster-detail {
+  flex: 1;
+  min-width: 0;
+}
+
+.participant-offline-badge {
+  margin-left: var(--space-2);
+  padding: 0.1rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--error);
+  background: var(--error-bg);
+  border-radius: 999px;
+}
