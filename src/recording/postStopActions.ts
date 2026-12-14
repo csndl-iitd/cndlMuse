@@ -16,7 +16,8 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 
 /** Everything that should happen once a recording finishes, regardless of whether Stop was
  *  clicked locally or triggered remotely from the admin panel: download the file(s) to this
- *  machine (belt) and queue them for Firebase Storage upload (suspenders). Shared so both
+ *  machine (belt) and queue the XDF file for Firebase Storage upload (suspenders). Webcam video
+ *  is only ever saved locally. Shared so both
  *  paths behave identically — see RecordingPanel.tsx and LiveSessionReporter.ts. */
 export async function handleStoppedRecording(
   result: StoppedRecording,

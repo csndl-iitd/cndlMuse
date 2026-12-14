@@ -10,6 +10,7 @@ import { RecordingController } from "./recording/RecordingController";
 import { RecordingPanel } from "./recording/RecordingPanel";
 import { SettingsPanel } from "./settings/SettingsPanel";
 import { SetupInstructionsModal } from "./setup/SetupInstructionsModal";
+import { StudyPanel } from "./study/StudyPanel";
 import { FloatingTriggerInput } from "./triggers/FloatingTriggerInput";
 import { TriggerBus } from "./triggers/TriggerBus";
 import { TriggerPanel } from "./triggers/TriggerPanel";
@@ -93,6 +94,7 @@ export default function App() {
           <WebcamPreview webcam={webcam} />
           <ControlsPanel device={device} />
           <TriggerPanel device={device} bus={triggerBus} />
+          <StudyPanel device={device} bus={triggerBus} />
           <SettingsPanel />
           <AdminLoginPanel />
         </aside>

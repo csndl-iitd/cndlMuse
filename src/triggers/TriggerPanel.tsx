@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { MuseDeviceManager } from "../device/MuseDeviceManager";
 import { useTriggerStore } from "../state/triggerStore";
+import { serialName } from "../study/serialCodes";
+import { studyLink } from "../study/studyLink";
 import { relTimeNow } from "./relTimeNow";
 import { SerialTriggerSource } from "./SerialTriggerSource";
 import type { TriggerBus } from "./TriggerBus";
@@ -57,7 +59,11 @@ export function TriggerPanel({ device, bus }: TriggerPanelProps) {
       await serial.connect(
         serialBaudRate,
         // Each byte on the wire is one trigger: its raw value, read as an unsigned integer.
-        (value) => bus.emit(String(value), "serial", relTimeNow(device)),
+        (value) => {
+          // Signed in to the study, a known byte is also named, as serial|<type>|<byte>.
+          const name = studyLink.status.state === "connected" ? serialName(value) : undefined;
+          bus.emit(name ? `serial|${name}|${value}` : String(value), "serial", relTimeNow(device));
+        },
         () => {
           setSerialConnected(false);
           setSerialError("Serial port disconnected.");

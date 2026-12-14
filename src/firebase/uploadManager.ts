@@ -22,7 +22,7 @@ export interface UploadManagerStatus {
 type Unsubscribe = () => void;
 
 /**
- * Drives the retry queue: uploads XDF (+ webcam) files to Storage, writes the Firestore session
+ * Drives the retry queue: uploads XDF files (not webcam video) to Storage, writes the Firestore session
  * doc, then frees the OPFS copy — all "automatic after stop", with failures simply left in the
  * queue for the next pass rather than surfaced as a hard error, since the recording itself is
  * already safe on disk in OPFS regardless of upload outcome.
@@ -108,22 +108,16 @@ class UploadManager {
       const xdfFile = await readOpfsRecording(job.fileName);
       const xdfPath = await uploadRecordingFile(app, job.fileName, xdfFile, "application/octet-stream", user.uid);
 
-      let webcamPath: string | undefined;
-      if (job.webcamFileName) {
-        const webcamFile = await readOpfsRecording(job.webcamFileName);
-        webcamPath = await uploadRecordingFile(app, job.webcamFileName, webcamFile, "video/webm", user.uid);
-      }
-
       await writeSessionDoc(app, {
         fileName: job.fileName,
         ownerUid: user.uid,
         metadata: job.metadata,
         xdfPath,
-        webcamPath,
       });
 
+      // Webcam video is never uploaded. It stays on this machine: as the download, and as the
+      // browser's own copy, which is kept in case the download was blocked.
       await deleteOpfsRecording(job.fileName);
-      if (job.webcamFileName) await deleteOpfsRecording(job.webcamFileName);
       await deleteUploadJob(job.fileName);
       this.setStatus({ lastError: null });
     } catch (err) {

@@ -39,6 +39,7 @@ async function loadFirebaseApp(): Promise<FirebaseApp> {
     throw new Error(`Failed to fetch Firebase config from ${url}: ${res.status} ${res.statusText}`);
   }
   const options = (await res.json()) as FirebaseOptions;
-  const existing = getApps();
-  return existing.length > 0 ? existing[0] : initializeApp(options);
+  // By name: the study connection adds a second app, which must never stand in for this one.
+  const existing = getApps().find((app) => app.name === "[DEFAULT]");
+  return existing ?? initializeApp(options);
 }
